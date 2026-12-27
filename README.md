@@ -7,19 +7,19 @@ entered in make.fun Predicted Predictions Week 01.
 
 ## Thesis
 
-Sheikh Hasina does not return to Bangladesh by December 31 (NO,
-around 0.735). The original first-choice contract was delisted by
-the venue (close-only, verified live), so the bot moved to the
-nearest listed single thesis in the same conviction band, resolving
-inside the race window. One thesis, sized deliberately, instead of
-a spray of small unrelated bets.
+The Israel x Iran ceasefire continues through January 31, 2027
+(YES, around 0.82). Earlier candidates failed live venue checks:
+the first choice was delisted (close-only) and the second had a
+touch too thin to deploy into. This is the nearest listed single
+thesis with real book depth; the December leg at 0.945 says the
+break risk priced into January is fading. One thesis, sized
+deliberately, instead of a spray of small unrelated bets.
 
 ## Execution
 
-- Deploy roughly 10% of equity, never chasing above a 0.76 ask.
-- Maker ladder at 0.72 / 0.73 / 0.74 in many small tranches.
-- Batches are spaced over a minute apart to respect the venue's
-  per-minute volume cap.
+- Deploy roughly 10% of equity, never chasing above a 0.87 ask.
+- Maker ladder at 0.83 / 0.84 / 0.85 in 88 small tranches, sized
+  against the venue's per-minute volume cap and touch depth.
 - Every order is tagged `mf1.<commit8>.<n>` with a monotonic counter
   persisted in `bot-state.json` (gitignored).
 
@@ -28,7 +28,7 @@ a spray of small unrelated bets.
 The position is fully cash-paid binary exposure: the most it can lose
 is what was paid for it, and sizing at a tenth of equity keeps a
 single wrong thesis from ruining the week. Resting maker orders at
-0.72 / 0.73 only fill if the market comes to us.
+0.83 / 0.84 only fill if the market comes to us.
 
 ## Files
 

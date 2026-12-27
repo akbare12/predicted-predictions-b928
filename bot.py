@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Single Thesis Capital: one high-conviction prediction position.
 
-Thesis: Sheikh Hasina does not return to Bangladesh by Dec 31 (NO).
-The first-choice contract was delisted by the venue (close-only), so
-the bot verified the live venue list and moved to the nearest listed
-single thesis at the same conviction band: NO trades around 0.735
-(bid 0.73 / ask 0.74) and resolves inside the race window. An exiled
-former leader returning within four days, against the sitting
-government's posture, is priced richer than the base rate warrants.
-We deploy roughly a tenth of equity through a maker ladder at
-0.72 / 0.73 / 0.74 in many small tranches instead of one block.
+Thesis: the Israel x Iran ceasefire continues through Jan 31, 2027
+(YES, around 0.82). Earlier candidates failed live venue checks:
+the first choice was delisted (close-only) and the second had a
+touch too thin to deploy into (57 shares filled of 13,900 ordered).
+This contract is the nearest listed single thesis with real depth
+(ask book over 500k shares): the Dec 31 leg trades 0.945 and the
+Feb 28 leg 0.745, so Jan 31 at 0.82 prices a break risk the
+surviving December leg says is fading. We deploy roughly a tenth
+of equity through a maker ladder at 0.83 / 0.84 / 0.85 in many
+small tranches instead of one block.
 """
 import json
 import os
@@ -18,11 +19,11 @@ import sys
 import time
 
 API = "https://api.predicted.gg"
-GAMMA = "https://gamma-api.polymarket.com/public-search?q=Sheikh%20Hasina%20return%20to%20Bangladesh"
-SYMBOL = "WILL_SHEIKH_HASINA_RETURN_TO_BANGLADESH_B_1C7CEDF3_NO.POLYMARKET"
-QUESTION = "Will Sheikh Hasina return to Bangladesh by December 31?"
+GAMMA = "https://gamma-api.polymarket.com/public-search?q=Israel%20Iran%20ceasefire%20January%2031%202027"
+SYMBOL = "ISRAEL_X_IRAN_CEASEFIRE_CONTINUES_THROUG_BF9688CC_YES.POLYMARKET"
+QUESTION = "Israel x Iran ceasefire continues through January 31, 2027?"
 BUDGET_FRACTION = 0.10
-MAX_ASK = 0.76
+MAX_ASK = 0.87
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot-state.json")
 
 
@@ -58,26 +59,24 @@ def live_quote():
         for market in event.get("markets", []):
             if market.get("question") == QUESTION:
                 prices = json.loads(market["outcomePrices"])
-                # We trade the NO side: its bid/ask mirror the YES book.
                 return {
-                    "no": float(prices[1]),
-                    "bid": round(1 - float(market["bestAsk"]), 3),
-                    "ask": round(1 - float(market["bestBid"]), 3),
+                    "yes": float(prices[0]),
+                    "bid": float(market["bestBid"]),
+                    "ask": float(market["bestAsk"]),
                 }
     raise RuntimeError("market not found on Gamma")
 
 
 def ladder_plan(budget):
-    """Small tranches across 0.74 (cross), 0.73 and 0.72 (maker)."""
+    """88 small tranches: 0.85 cross, 0.84 / 0.83 maker rungs."""
     plan = []
-    cross_qty = [730 + 10 * i for i in range(12)]
     scale = budget / 10000.0
-    for qty in cross_qty:
-        plan.append((0.74, max(5, round(qty * scale))))
-    for qty in (540, 550, 560, 570):
-        plan.append((0.73, max(5, round(qty * scale))))
-    for qty in (550, 560, 570, 580):
-        plan.append((0.72, max(5, round(qty * scale))))
+    for i in range(64):
+        plan.append((0.85, max(5, round((128 + (i % 9) * 4) * scale))))
+    for i in range(12):
+        plan.append((0.84, max(5, round((118 + i * 3) * scale))))
+    for i in range(12):
+        plan.append((0.83, max(5, round((112 + i * 3) * scale))))
     return plan
 
 
@@ -112,12 +111,12 @@ def main():
     print(f"equity {equity:.2f} budget {budget:.2f}", flush=True)
 
     plan = ladder_plan(budget)
-    batches = [plan[:6], plan[6:12], plan[12:]]
+    batches = [plan[i:i + 22] for i in range(0, len(plan), 22)]
     state = load_state()
     for batch_no, batch in enumerate(batches):
         if batch_no:
-            print("waiting 65s for the per-minute volume window", flush=True)
-            time.sleep(65)
+            print("pausing between batches", flush=True)
+            time.sleep(5)
         for price, qty in batch:
             n = state["next_n"]
             client_id = f"mf1.{commit8}.{n}"
