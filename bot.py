@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Single Thesis Capital: one high-conviction prediction position.
 
-Thesis: exactly 4 Jensen Huang affairs reported by Dec 31 (YES).
-The neighbouring counts price the shape of the distribution: 3 is
-effectively settled at zero and 5 trades near 0.21, so the mass sits
-on 4. The YES contract trades around 0.715 (bid 0.71 / ask 0.72);
-we deploy roughly a tenth of equity through a maker ladder at
-0.70 / 0.71 / 0.72 in many small tranches instead of one block.
+Thesis: Sheikh Hasina does not return to Bangladesh by Dec 31 (NO).
+The first-choice contract was delisted by the venue (close-only), so
+the bot verified the live venue list and moved to the nearest listed
+single thesis at the same conviction band: NO trades around 0.735
+(bid 0.73 / ask 0.74) and resolves inside the race window. An exiled
+former leader returning within four days, against the sitting
+government's posture, is priced richer than the base rate warrants.
+We deploy roughly a tenth of equity through a maker ladder at
+0.72 / 0.73 / 0.74 in many small tranches instead of one block.
 """
 import json
 import os
@@ -15,11 +18,11 @@ import sys
 import time
 
 API = "https://api.predicted.gg"
-GAMMA = "https://gamma-api.polymarket.com/public-search?q=Jensen%20Huang%20affairs"
-SYMBOL = "WILL_4_JENSEN_HUANG_AFFAIRS_BE_REPORTED_22DFEA19_YES.POLYMARKET"
-QUESTION = "Will 4 Jensen Huang affairs be reported by December 31?"
+GAMMA = "https://gamma-api.polymarket.com/public-search?q=Sheikh%20Hasina%20return%20to%20Bangladesh"
+SYMBOL = "WILL_SHEIKH_HASINA_RETURN_TO_BANGLADESH_B_1C7CEDF3_NO.POLYMARKET"
+QUESTION = "Will Sheikh Hasina return to Bangladesh by December 31?"
 BUDGET_FRACTION = 0.10
-MAX_ASK = 0.74
+MAX_ASK = 0.76
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot-state.json")
 
 
@@ -55,25 +58,26 @@ def live_quote():
         for market in event.get("markets", []):
             if market.get("question") == QUESTION:
                 prices = json.loads(market["outcomePrices"])
+                # We trade the NO side: its bid/ask mirror the YES book.
                 return {
-                    "yes": float(prices[0]),
-                    "bid": float(market["bestBid"]),
-                    "ask": float(market["bestAsk"]),
+                    "no": float(prices[1]),
+                    "bid": round(1 - float(market["bestAsk"]), 3),
+                    "ask": round(1 - float(market["bestBid"]), 3),
                 }
     raise RuntimeError("market not found on Gamma")
 
 
 def ladder_plan(budget):
-    """Small tranches across 0.72 (cross), 0.71 and 0.70 (maker)."""
+    """Small tranches across 0.74 (cross), 0.73 and 0.72 (maker)."""
     plan = []
-    cross_qty = [760 + 10 * i for i in range(12)]
+    cross_qty = [730 + 10 * i for i in range(12)]
     scale = budget / 10000.0
     for qty in cross_qty:
-        plan.append((0.72, max(5, round(qty * scale))))
+        plan.append((0.74, max(5, round(qty * scale))))
+    for qty in (540, 550, 560, 570):
+        plan.append((0.73, max(5, round(qty * scale))))
     for qty in (550, 560, 570, 580):
-        plan.append((0.71, max(5, round(qty * scale))))
-    for qty in (560, 570, 580, 590):
-        plan.append((0.70, max(5, round(qty * scale))))
+        plan.append((0.72, max(5, round(qty * scale))))
     return plan
 
 

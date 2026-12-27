@@ -7,16 +7,17 @@ entered in make.fun Predicted Predictions Week 01.
 
 ## Thesis
 
-Exactly 4 Jensen Huang affairs reported by December 31 (YES, around
-0.715). The neighbouring counts frame the distribution: 3 is settled
-at effectively zero and 5 trades near 0.21, so the probability mass
-sits on 4. One thesis, sized deliberately, instead of a spray of
-small unrelated bets.
+Sheikh Hasina does not return to Bangladesh by December 31 (NO,
+around 0.735). The original first-choice contract was delisted by
+the venue (close-only, verified live), so the bot moved to the
+nearest listed single thesis in the same conviction band, resolving
+inside the race window. One thesis, sized deliberately, instead of
+a spray of small unrelated bets.
 
 ## Execution
 
-- Deploy roughly 10% of equity, never chasing above a 0.74 ask.
-- Maker ladder at 0.70 / 0.71 / 0.72 in many small tranches.
+- Deploy roughly 10% of equity, never chasing above a 0.76 ask.
+- Maker ladder at 0.72 / 0.73 / 0.74 in many small tranches.
 - Batches are spaced over a minute apart to respect the venue's
   per-minute volume cap.
 - Every order is tagged `mf1.<commit8>.<n>` with a monotonic counter
@@ -27,7 +28,7 @@ small unrelated bets.
 The position is fully cash-paid binary exposure: the most it can lose
 is what was paid for it, and sizing at a tenth of equity keeps a
 single wrong thesis from ruining the week. Resting maker orders at
-0.70 / 0.71 only fill if the market comes to us.
+0.72 / 0.73 only fill if the market comes to us.
 
 ## Files
 
